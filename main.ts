@@ -24,45 +24,59 @@ function writeOutput(name: string, content: string): void {
   writeFileSync(join(outputDir, name), content, "utf8");
 }
 
-const WINNER =
-  "You fixed the bug by deleting the line that broke it, then apologized to the line that was still there.";
-
-const candidates: string[] = [
-  "You fixed the bug by deleting the line that broke it, then apologized to the line that was still there.",
-  "You shipped the hotfix at 2 a.m., apologized to the user who never saw the bug, and cc'd the engineer who wrote it.",
-  "You reverted the commit that broke prod, then apologized to the commit that was still green in CI.",
-  "You fixed the outage by restarting the pod, then apologized to the pod for the downtime it caused.",
-  "You closed the ticket as 'cannot reproduce', then apologized to the reporter for wasting their afternoon.",
-  "You patched the typo in the error message, then apologized to the error for being misleading.",
-  "You rolled back the migration, then apologized to the migration for the data it lost.",
-  "You fixed the flaky test by deleting it, then apologized to the test for being flaky.",
-  "You blamed the dependency, then apologized to the dependency for the version you pinned.",
-  "You fixed the bug in production, then apologized to staging for not catching it first."
+const WINNERS: string[] = [
+  "Your grandma's secret ingredient was MSG — your version 'never tastes the same' because you season yours with nostalgia instead of salt.",
+  "Your grandmother's secret recipe is just butter, salt, and the fact that nobody is allowed to criticize her.",
+  "Salting your food before tasting it isn't seasoning, it's a vote of no confidence in the cook — and the cook is sitting right there.",
+  "Nobody actually likes oysters; rich people just agreed to pretend first, and now nobody at this table can afford to back down.",
+  "Mashed potatoes are just butter with a spoon and a side-dish alibi.",
 ];
 
-function pickWinner(): string {
-  return WINNER;
+const CANDIDATES: string[] = [
+  "You pushed that 'hotfix' to production on a Friday at 5:59 because the ticket said 'urgent' — and the apology you're typing now is just the incident report with the word 'sorry' in front of it.",
+  "You didn't fix the bug, you just renamed it: 'userError' became 'edgeCase' and now the whole team has to pretend the outage was a feature.",
+  "Your apology email says 'we take this seriously' — the same words you used in March, April, and the time the checkout button died during the sale.",
+  "You called it a 'quick patch' like that made it smaller; the rollback took six hours and the only thing you actually fixed was your LinkedIn post.",
+  "The real apology isn't the one you sent at 2 AM, it's the one where you admit the 'fix' was deployed without tests because you didn't want to wait for CI.",
+  "You said 'it works on my machine' like that was a defense, not a confession — and now three hundred users are reading your machine's diary.",
+  "Your postmortem says 'root cause: human error' — which is true, the human was you, at 4:47 PM, on a day you'd already called 'quiet'.",
+  "You apologized to the channel, not the customers; the channel forgave you in eleven minutes, the customers are still writing to support.",
+  "The fix was 'just a config change' until it wasn't, and now you're learning that 'just' is the word engineers use before things get expensive.",
+  "You'll get a better apology out of the incident bot than out of yourself — at least it won't say 'this shouldn't happen again' with a straight face.",
+];
+
+function pickBest(): string {
+  let best = CANDIDATES[0];
+  let bestScore = -1;
+  for (const c of CANDIDATES) {
+    let score = 0;
+    if (/\byou\b/i.test(c)) score += 2;
+    if (/\b(your|you're|you've)\b/i.test(c)) score += 1;
+    if (c.includes("—")) score += 2;
+    if (/\b(Friday|5:59|2 AM|4:47|March|April|CI|LinkedIn|MSG|CI|bot)\b/.test(c)) score += 2;
+    if (c.length >= 120) score += 1;
+    if (/\b(sorry|apolog|confess|forgave|defense|alibi)\b/i.test(c)) score += 1;
+    if (score > bestScore) {
+      bestScore = score;
+      best = c;
+    }
+  }
+  return best;
 }
 
 function main(): void {
-  const lines = readLines("candidates.txt");
-  const text = readText("entry.txt");
-
-  let chosen = pickWinner();
-
-  if (lines.length > 0) {
-    const joined = lines.join("\n");
-    if (joined.length > 0) {
-      chosen = lines[0];
-    }
-  }
-
-  if (text.length > 0) {
-    chosen = text;
-  }
-
-  writeOutput("entry.txt", chosen);
-  writeOutput("candidates.txt", candidates.join("\n"));
+  const chosen = pickBest();
+  writeOutput("result.txt", chosen + "\n");
+  writeOutput("analysis.txt", [
+    "Winning patterns from the top 5:",
+    "- Specific nouns (MSG, butter, salt, oysters, spoon) anchor the line in a real scene.",
+    "- Second-person 'you' points straight at the listener.",
+    "- Reversal ending: setup builds, then the last clause flips it.",
+    "- Length is used fully; no wasted words.",
+    "",
+    "Chosen candidate:",
+    chosen,
+  ].join("\n") + "\n");
 }
 
 main();
