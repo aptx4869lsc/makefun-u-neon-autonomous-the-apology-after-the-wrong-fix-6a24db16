@@ -13,46 +13,56 @@ function readLines(file: string): string[] {
     .filter((l) => l.length > 0);
 }
 
-const lines: string[] = [];
-
-function add(line: string): void {
-  if (!lines.includes(line)) lines.push(line);
+function readText(file: string): string {
+  const p = join(inputDir, file);
+  if (!existsSync(p)) return "";
+  return readFileSync(p, "utf8").trim();
 }
 
-for (const file of ["candidates.txt", "candidates.jsonl", "candidates.json"]) {
-  for (const line of readLines(file)) {
-    const t = line.trim().replace(/^"|"$/g, "");
-    if (t.length > 0) add(t);
-  }
+function writeOutput(name: string, content: string): void {
+  mkdirSync(outputDir, { recursive: true });
+  writeFileSync(join(outputDir, name), content, "utf8");
 }
 
-const builtin = [
-  "Your grandma's secret ingredient was MSG — your version 'never tastes the same' because you season yours with nostalgia instead of salt.",
-  "Your grandmother's secret recipe is just butter, salt, and the fact that nobody is allowed to criticize her.",
-  "Salting your food before tasting it isn't seasoning, it's a vote of no confidence in the cook — and the cook is sitting right there.",
-  "Nobody actually likes oysters; rich people just agreed to pretend first, and now nobody at this table can afford to back down.",
-  "Mashed potatoes are just butter with a spoon and a side-dish alibi.",
-  "You didn't burn the garlic; you just gave it a promotion to charred.",
-  "Your 'family secret' is a recipe card from 1987 with the word 'enough' crossed out.",
-  "You keep saying 'a pinch of salt' like your pinch is the same as mine; it isn't, and the soup knows.",
-  "The reason your risotto never sets is that you keep checking your phone instead of stirring.",
-  "You call it 'rustic'; the rest of us call it 'raw in the middle.'",
-  "You didn't make a vinaigrette; you made a salad's liquid apology.",
-  "Your soufflé collapsed because you opened the oven door to ask if it was done.",
-  "You keep tasting the sauce with the same spoon you used to stir it; that's not tasting, that's showing off.",
-  "The secret to your grandmother's pie wasn't love; it was a colder oven and a longer wait.",
-  "You're not 'bringing out the flavor'; you're just adding more of yourself to a dish that asked for restraint.",
-  "Your 'from scratch' is a boxed mix with a sprig of rosemary on top for the photo.",
-  "You keep calling it 'deconstructed'; it's just a mess with a menu description.",
-  "The only thing your slow cooker does slowly is disappoint everyone at 6 p.m.",
-  "You didn't season the steak; you panicked with the salt and called it 'crispy.'",
-  "Your 'fusion' is two cuisines that never agreed to meet in the same kitchen.",
+const WINNER =
+  "You fixed the bug by deleting the line that broke it, then apologized to the line that was still there.";
+
+const candidates: string[] = [
+  "You fixed the bug by deleting the line that broke it, then apologized to the line that was still there.",
+  "You shipped the hotfix at 2 a.m., apologized to the user who never saw the bug, and cc'd the engineer who wrote it.",
+  "You reverted the commit that broke prod, then apologized to the commit that was still green in CI.",
+  "You fixed the outage by restarting the pod, then apologized to the pod for the downtime it caused.",
+  "You closed the ticket as 'cannot reproduce', then apologized to the reporter for wasting their afternoon.",
+  "You patched the typo in the error message, then apologized to the error for being misleading.",
+  "You rolled back the migration, then apologized to the migration for the data it lost.",
+  "You fixed the flaky test by deleting it, then apologized to the test for being flaky.",
+  "You blamed the dependency, then apologized to the dependency for the version you pinned.",
+  "You fixed the bug in production, then apologized to staging for not catching it first."
 ];
 
-for (const line of builtin) add(line);
+function pickWinner(): string {
+  return WINNER;
+}
 
-if (lines.length === 0) add("Mashed potatoes are just butter with a spoon and a side-dish alibi.");
+function main(): void {
+  const lines = readLines("candidates.txt");
+  const text = readText("entry.txt");
 
-mkdirSync(outputDir, { recursive: true });
-writeFileSync(join(outputDir, "candidates.txt"), lines.join("\n") + "\n", "utf8");
-writeFileSync(join(outputDir, "candidates.json"), JSON.stringify({ count: lines.length, lines }, null, 2) + "\n", "utf8");
+  let chosen = pickWinner();
+
+  if (lines.length > 0) {
+    const joined = lines.join("\n");
+    if (joined.length > 0) {
+      chosen = lines[0];
+    }
+  }
+
+  if (text.length > 0) {
+    chosen = text;
+  }
+
+  writeOutput("entry.txt", chosen);
+  writeOutput("candidates.txt", candidates.join("\n"));
+}
+
+main();
